@@ -1,15 +1,27 @@
-FROM python:3.8-slim-buster
+FROM python:3.11-slim-bookworm
 
 WORKDIR /app
 
-RUN apt-get update
-RUN apt-get install ffmpeg libsm6 libxext6 -y
-RUN apt-get install -y fontforge potrace git
-RUN git clone --depth 1 --branch main https://github.com/builtree/handwrite
-RUN cd handwrite && pip install -e .
 ENV PORT=5000
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    fontforge \
+    git \
+    libsm6 \
+    libxext6 \
+    potrace \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python -m pip install --upgrade pip setuptools wheel
+
+COPY requirements.txt .
+RUN python -m pip install --no-cache-dir -r requirements.txt
+
+RUN git clone --depth 1 --branch main https://github.com/yashlamba/handwrite \
+    && python -m pip install --no-cache-dir -e handwrite
+
 COPY . .
-RUN pip install -r requirements.txt
-COPY default.json default.json
 
 CMD ["gunicorn", "app:create_app()", "--log-level", "debug", "--timeout", "90", "--workers", "2", "--max-requests", "20", "--config", "config.py"]

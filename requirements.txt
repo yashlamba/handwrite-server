@@ -1,6 +1,8 @@
-Flask==1.1.2
-gunicorn
-numpy
-flask-cors
-firebase-admin
-google-cloud-storage
+Flask==3.0.3
+gunicorn==22.0.0
+numpy==1.26.4
+opencv-python==4.10.0.84
+flask-cors==4.0.1
+firebase-admin==6.5.0
+google-cloud-storage==2.17.0
+requests==2.32.3
